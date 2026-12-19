@@ -1,3 +1,4 @@
+from distro import name
 import re
 from typing import Optional
 from langsmith import traceable
@@ -86,3 +87,34 @@ class OutputValidater:
             warnings.append(f"masked : {str(ano_types)}")
 
         return True,response,warnings
+
+
+class SecurityPipeline():
+    def __init__(self):
+        
+        self.sanitizer = InputSanitizer()
+        self.piiditecter = PIIDitecter()
+        self.outputvalidater = OutputValidater(piiditecter=self.piiditecter)
+
+    @traceable(name = "check input")
+    def check_input(self,text:str)->tuple[bool,str,list[str]]:
+        
+        notes = []
+
+        is_safe,reason = self.sanitizer.check(text)
+
+        if not is_safe:
+            return False,"",[reason]
+
+        cleaned_text = self.sanitizer.clean(text)
+
+        pii_redact_text,ano_types = self.piiditecter.redact_pii(cleaned_text)
+        if ano_types:notes.append(f"masked : {str(ano_types)}")
+
+        return True,pii_redact_text,notes
+
+    @traceable(name = "check_output")
+    def check_output(self,text:str)-> tuple[bool,str,list[str]]:
+        
+        return self.outputvalidater.validate(text)
+
