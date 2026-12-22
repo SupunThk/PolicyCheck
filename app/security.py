@@ -8,7 +8,6 @@ from presidio_analyzer.nlp_engine import NlpEngineProvider
 from presidio_anonymizer import AnonymizerEngine
 
 
-
 class InputSanitizer:
     INJECTION_PATTERNS = [
         r"ignore\s+(all\s+)?previous\s+instructions",
